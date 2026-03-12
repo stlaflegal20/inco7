@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STLAF - CORPORATE PORTAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --bg-dark: #121a21; --bg-sidebar: #1a252f; --gold: #c9a651; --white: #ffffff; --border: #3e4f5f; --card-bg: #1e2b38; }
+        body { font-family: 'Source Serif Pro', serif; margin: 0; background-color: var(--bg-dark); color: var(--white); height: 100vh; display: flex; overflow: hidden; }
+        nav { width: 280px; background: var(--bg-sidebar); border-right: 1px solid var(--gold); padding: 25px; display: flex; flex-direction: column; gap: 10px; }
+        nav h1 { color: var(--gold); text-align: center; letter-spacing: 5px; margin-bottom: 30px; font-size: 1.5rem; }
+        nav button { background: #23313f; color: var(--gold); border: 1px solid var(--gold); padding: 12px; text-align: left; cursor: pointer; border-radius: 4px; transition: 0.3s; }
+        nav button.active-nav { background: var(--gold); color: var(--bg-sidebar); font-weight: bold; }
+        .hidden { display: none !important; }
+        .main-view { flex-grow: 1; overflow-y: auto; padding: 40px; }
+        .page-content { display: none; }
+        .page-content.show { display: block; }
+        .dash-banner { background: var(--bg-sidebar); border-left: 5px solid var(--gold); padding: 40px; text-align: center; margin-bottom: 30px; }
+        .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .dash-card { background: var(--card-bg); border: 1px solid var(--gold); padding: 40px 20px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .dash-card:hover { background: var(--gold); color: var(--bg-sidebar); transform: translateY(-5px); }
+        .card { background: var(--card-bg); padding: 25px; border-radius: 4px; border-left: 5px solid var(--gold); margin-bottom: 20px; }
+        label { display: block; color: var(--gold); font-size: 0.8rem; margin-top: 15px; text-transform: uppercase; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 12px; background: #121a21; border: 1px solid var(--border); color: white; margin-top: 5px; box-sizing: border-box; }
+        .check-group { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; }
+        .check-group label { margin-top: 0; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: white; cursor: pointer; }
+        .check-group input { width: auto; margin-top: 0; }
+        .sum-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #1a252f; }
+        .sum-table th, .sum-table td { border: 1px solid var(--gold); padding: 12px; text-align: left; font-size: 0.9rem; }
+        .sum-table th { background: var(--gold); color: var(--bg-sidebar); }
+        #legal-wrapper { background: #525659; padding: 40px 0; display: flex; flex-direction: column; align-items: center; }
+        .legal-page { font-family: 'Times New Roman', Times, serif; font-size: 12pt; background: white; width: 8.5in; min-height: 13in; padding: 1in; box-sizing: border-box; color: black; text-align: justify; line-height: 1.5; box-shadow: 0 0 20px rgba(0,0,0,0.5); outline: none; }
+        .btn-action { background: var(--gold); color: var(--bg-sidebar); border: none; padding: 12px 25px; cursor: pointer; font-weight: bold; margin: 5px; }
+        .question-group { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1>STLAF</h1>
+    <button onclick="openPage('dashboard', this)" class="active-nav">Dashboard</button>
+    
+    <div id="inc-nav" class="hidden">
+        <p style="font-size: 0.7rem; color: var(--gold); margin: 10px 0 5px 5px;">INCORPORATION</p>
+        <button onclick="openPage('projects', this)">Project History</button>
+        <button onclick="openPage('client-info', this)">Client Info</button>
+        <button onclick="openPage('client-summary', this)">Client Summary</button>
+        <button onclick="openPage('corporate-records', this)">Corporate Records</button>
+    </div>
+
+    <div id="amend-nav" class="hidden">
+        <p style="font-size: 0.7rem; color: var(--gold); margin: 10px 0 5px 5px;">AMENDED ARTICLES</p>
+        <button onclick="openPage('amend-form', this)">Amendment Questionnaire</button>
+        <button onclick="openPage('amend-records', this)">Amended AOI Record</button>
+    </div>
+</nav>
+
+<div class="main-view">
+    <div id="dashboard" class="page-content show">
+        <div class="dash-banner">
+            <h1>STLAF CORPORATE PORTAL</h1>
+            <p>Select a transaction type to begin drafting.</p>
+        </div>
+        <div class="dash-grid">
+            <div class="dash-card" onclick="startFlow('inc')"><h3>Incorporation</h3></div>
+            <div class="dash-card" onclick="startFlow('amend')"><h3>Amended Articles</h3></div>
+            <div class="dash-card"><h3>Amended By-laws</h3></div>
+        </div>
+    </div>
+
+    <div id="projects" class="page-content">
+        <h2 style="color:var(--gold);">Project History</h2>
+        <div class="card"><p>No saved projects found.</p></div>
+    </div>
+
+    <div id="client-info" class="page-content">
+        <div class="card">
+            <h3>Basic Identity</h3>
+            <label>Corporation Name</label><input type="text" id="inc-name" oninput="syncInc()">
+            <label>Principal Address</label><textarea id="inc-addr-main" oninput="syncInc()"></textarea>
+            <label>Corporate Secretary Name</label><input type="text" id="inc-sec-name" oninput="syncInc()">
+            <label>Corp Sec Office Address</label><input type="text" id="inc-sec-addr" oninput="syncInc()">
+            <label>Primary Purpose</label><textarea id="inc-primary" oninput="syncInc()"></textarea>
+            <label>Secondary Purpose</label><textarea id="inc-secondary" oninput="syncInc()"></textarea>
+            <label>Classification</label>
+            <select id="inc-class" onchange="syncInc()">
+                <option>Stock Corporation</option>
+                <option>Non-Stock Corporation</option>
+                <option>One Person Corporation (OPC)</option>
+            </select>
+        </div>
+        <div id="inc-list"></div>
+        <button class="btn-action" onclick="addIncRow()">+ Add Individual</button>
+    </div>
+
+    <div id="client-summary" class="page-content">
+        <h2 style="color:var(--gold);">Client Summary</h2>
+        <div class="card" id="summary-table-container"></div>
+    </div>
+
+    <div id="corporate-records" class="page-content">
+        <div style="margin-bottom: 20px;">
+            <button class="btn-action" onclick="switchDoc('LGU')">LGU Resolution</button>
+            <button class="btn-action" onclick="switchDoc('BIR')">BIR Resolution</button>
+            <button class="btn-action" onclick="switchDoc('GOV')">Gov Resolution</button>
+            <button class="btn-action" style="background:#27ae60" onclick="downloadPDF('inc-doc-canvas')">Download PDF</button>
+        </div>
+        <div id="legal-wrapper">
+            <div id="inc-doc-canvas" class="legal-page" contenteditable="true"></div>
+        </div>
+    </div>
+
+    <div id="amend-form" class="page-content">
+        <h2 style="color:var(--gold);">Amendment Questionnaire</h2>
+        <div class="card">
+            <div class="question-group">
+                <label>Existing Corporate Name (if not amending, repeat original)</label>
+                <input type="text" id="am-old-name">
+                <label>New Corporate Name (Article I)</label>
+                <input type="text" id="am-name">
+            </div>
+            <div class="question-group">
+                <label>New Principal Office Address (Article III)</label>
+                <textarea id="am-addr"></textarea>
+            </div>
+            <div class="question-group">
+                <label>New Primary Purpose (Article II)</label>
+                <textarea id="am-purpose"></textarea>
+            </div>
+            <div class="question-group">
+                <label>Capital Stock (Article VII)</label>
+                <label>Amount in Words</label><input type="text" id="am-acs-words">
+                <label>Amount in Figures (₱)</label><input type="text" id="am-acs-figs">
+                <label>Number of Shares</label><input type="text" id="am-shares">
+                <label>Par Value (₱)</label><input type="text" id="am-par">
+            </div>
+            <div class="question-group">
+                <label>Dates</label>
+                <label>Board/Stockholders' Meeting Date</label><input type="date" id="am-date">
+                <label>Target Article Number(s)</label><input type="text" id="am-art-num" placeholder="I, II, III, VII">
+            </div>
+        </div>
+        <button class="btn-action" onclick="generateAmendedAOI()">Generate Amended AOI</button>
+    </div>
+
+    <div id="amend-records" class="page-content">
+        <div style="margin-bottom: 20px; text-align:center;">
+             <button class="btn-action" style="background:#27ae60" onclick="downloadPDF('amend-doc-canvas')">Download PDF</button>
+        </div>
+        <div id="legal-wrapper">
+            <div id="amend-doc-canvas" class="legal-page" contenteditable="true"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openPage(id, btn) {
+        document.querySelectorAll('.page-content').forEach(p => p.classList.remove('show'));
+        document.getElementById(id).classList.add('show');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+        if(btn) btn.classList.add('active-nav');
+    }
+
+    function startFlow(type) {
+        document.getElementById('inc-nav').classList.add('hidden');
+        document.getElementById('amend-nav').classList.add('hidden');
+        if(type === 'inc') {
+            document.getElementById('inc-nav').classList.remove('hidden');
+            openPage('client-info');
+            if(document.getElementById('inc-list').children.length === 0) addIncRow();
+        } else if(type === 'amend') {
+            document.getElementById('amend-nav').classList.remove('hidden');
+            openPage('amend-form');
+        }
+    }
+
+    function addIncRow() {
+        const div = document.createElement('div');
+        div.className = 'card inc-entry';
+        div.innerHTML = `
+            <label>Name</label><input type="text" class="in-name" oninput="syncInc()">
+            <div class="check-group">
+                <label><input type="checkbox" class="in-is-dir" onchange="syncInc()"> Director</label>
+                <label><input type="checkbox" class="in-is-off" onchange="syncInc()"> Officer</label>
+                <label><input type="checkbox" class="in-is-inc" onchange="syncInc()"> Incorporator</label>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div><label>Position</label><input type="text" class="in-pos" oninput="syncInc()"></div>
+                <div><label>TIN</label><input type="text" class="in-tin" oninput="syncInc()"></div>
+            </div>
+            <label>Address</label><input type="text" class="in-addr" oninput="syncInc()">
+        `;
+        document.getElementById('inc-list').appendChild(div);
+    }
+
+    function syncInc() {
+        const cname = document.getElementById('inc-name').value;
+        const entries = document.querySelectorAll('.inc-entry');
+        let html = `<table class="sum-table"><tr><th>Name</th><th>Roles</th><th>Position</th><th>TIN</th><th>Address</th></tr>`;
+        entries.forEach(row => {
+            const roles = [];
+            if(row.querySelector('.in-is-dir').checked) roles.push('Director');
+            if(row.querySelector('.in-is-off').checked) roles.push('Officer');
+            if(row.querySelector('.in-is-inc').checked) roles.push('Incorporator');
+            html += `<tr><td>${row.querySelector('.in-name').value}</td><td>${roles.join(', ')}</td><td>${row.querySelector('.in-pos').value}</td><td>${row.querySelector('.in-tin').value}</td><td>${row.querySelector('.in-addr').value}</td></tr>`;
+        });
+        document.getElementById('summary-table-container').innerHTML = `<h3>${cname || 'NEW CORPORATION'}</h3>` + html + `</table>`;
+    }
+
+    function switchDoc(type) {
+        const cname = document.getElementById('inc-name').value || "[NAME OF CORPORATION]";
+        const caddr = document.getElementById('inc-addr-main').value || "[CORPORATE ADDRESS]";
+        const sname = document.getElementById('inc-sec-name').value || "[NAME OF CORP SEC]";
+        const saddr = document.getElementById('inc-sec-addr').value || "[ADDRESS OF CORP SEC]";
+        
+        let resType = "";
+        if(type === 'LGU') resType = "registration of its business with the appropriate Local Government Unit (LGU) having jurisdiction over its place of business";
+        if(type === 'BIR') resType = "registration with BIR through the appropriate Revenue District Office (RDO) having jurisdiction over its place of business, in compliance with all applicable tax laws, rules, and regulations, including the securing of its BIR Certificate of Registration (COR), Authority to Print (ATP) official receipts and invoices, and the registration of its books of accounts";
+        if(type === 'GOV') resType = "registration of its business with the mandatory government contributions such as Social Security System (SSS), PhilHealth, and Pag-IBIG";
+
+        document.getElementById('inc-doc-canvas').innerHTML = `
+            <div style="text-align:left; font-family:'Times New Roman';">
+                REPUBLIC OF THE PHILIPPINES) <br>
+                QUEZON CITY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) S.S.
+            </div>
+            <br>
+            <div style="text-align:center; font-weight:bold;">SECRETARY’S CERTIFICATE</div>
+            <br>
+            <p>I, <b>${sname}</b>, of legal age, Filipino citizen, with office address at <b>${saddr}</b>; under oath, do hereby depose and state:</p>
+            <p>1. That I am the duly elected Corporate Secretary of <b>${cname}</b>, a corporation duly organized and existing under the laws of the Philippines, with principal address at <b>${caddr}</b></p>
+            <p>2. That as Corporate Secretary, I am the custodian of the corporate records of the Corporation including minutes of the meetings of its stockholders and Board of Directors;</p>
+            <p>3. That during the Special Meeting of the Board of Directors held on March 10, 2026, at which meeting a valid quorum was present and acting throughout, the following resolutions were unanimously approved:</p>
+            <p>“RESOLVED, AS IT IS HEREBY RESOLVED, that the Corporation shall proceed, as required by law, with the ${resType};</p>
+            <p>RESOLVED FURTHER, that the Corporation authorizes SADSAD TAMESIS LEGAL AND ACCOUNTANCY FIRM and its authorized representatives, namely Chris C. Tamesis, Simoun Terrence Elias, Cheska Nicole Santiago, Kyzyl Kate Mendoza, Myravie Vibal, John Emmanuel Arellano, Leila Iah Capua, Lilean Therese Villanueva, Alvin Pantaleon, Michael Marquez, John Pablo Sudara, and Amiel John Bagtas, to act on behalf of the Corporation in processing all necessary registrations, permits, and requirements, including but not limited to other licenses, registrations, or government clearances that may be required for the lawful operation of the Corporation;</p>
+            <p>RESOLVED FINALLY, that the foregoing authorities shall remain in full force and effect and binding on the Corporation until modified in writing or revoked by a subsequent board resolution.”</p>
+            <p>4. The above resolution has not been amended or revoked and can be relied upon until a subsequent resolution of the Board of Directors amending, modifying, or revoking the said resolution has been served upon the parties concerned.</p>
+            <br>
+            <p>IN WITNESS WHEREOF, I have hereunto affixed my signature this _____ day of _________, 2026, in ________________, Metro Manila, Republic of the Philippines.</p>
+            <br><br>
+            <div style="text-align:right; width:90%;">
+                <b>${sname}</b><br>
+                Corporate Secretary
+            </div>
+            <br><br>
+            <p>SUBSCRIBED AND SWORN to before me this ___ day of _______ 2026 in _____________, affiant exhibiting to me his competent proof of identity ______.</p>
+            <br>
+            <div style="line-height:1;">
+                Doc. No.: ___;<br>
+                Page No.: ___;<br>
+                Book No.: ___;<br>
+                Series of 2026.
+            </div>
+        `;
+    }
+
+    function generateAmendedAOI() {
+        const oldName = document.getElementById('am-old-name').value || "[ORIGINAL NAME]";
+        const newName = document.getElementById('am-name').value || "[NEW NAME]";
+        const addr = document.getElementById('am-addr').value || "[ADDRESS]";
+        const purpose = document.getElementById('am-purpose').value || "[PURPOSE]";
+        const acsWords = document.getElementById('am-acs-words').value || "[AMOUNT IN WORDS]";
+        const acsFigs = document.getElementById('am-acs-figs').value || "0.00";
+        const shares = document.getElementById('am-shares').value || "0";
+        const par = document.getElementById('am-par').value || "0";
+        const dateInput = document.getElementById('am-date').value;
+        const amDate = dateInput ? new Date(dateInput).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : "[DATE]";
+        const targetArts = document.getElementById('am-art-num').value || "I, II, III, VII";
+
+        document.getElementById('amend-doc-canvas').innerHTML = `
+            <div style="text-align:center; font-weight:bold;">
+                AMENDED ARTICLES OF INCORPORATION<br>OF<br>${newName.toUpperCase()}<br>
+                <span style="font-weight:normal; font-size:10pt;">(As amended on ${amDate})</span>
+            </div>
+            <br>
+            <p><b>KNOW ALL MEN BY THESE PRESENTS:</b></p>
+            <p>The undersigned incorporators, all of legal age and residents of the Philippines, have this day voluntarily agreed to form a stock corporation under the laws of the Republic of the Philippines.</p>
+            <p><b>THAT WE HEREBY CERTIFY:</b></p>
+            
+            <p><b>FIRST:</b> That the name of said corporation shall be <b><u>${newName}</u></b>. <i>(As amended on ${amDate})</i></p>
+            
+            <p><b>SECOND:</b> That the primary purpose for which such corporation is formed is: <b><u>${purpose}</u></b>. <i>(As amended on ${amDate})</i></p>
+            
+            <p><b>THIRD:</b> That the principal office of the corporation is located at: <b><u>${addr}</u></b>. <i>(As amended on ${amDate})</i></p>
+            
+            <p><b>FOURTH:</b> That the corporation shall have perpetual existence.</p>
+            
+            <p><b>FIFTH:</b> That the names, nationalities, and residences of the incorporators are as follows: (As appearing in the original Articles of Incorporation)</p>
+            
+            <p><b>SIXTH:</b> That the number of directors of said corporation shall be [NUMBER].</p>
+            
+            <p><b>SEVENTH:</b> That the authorized capital stock of the corporation is <b><u>${acsWords} (₱${acsFigs})</u></b>, pesos, Philippine Currency, and said capital stock is divided into <b><u>${shares}</u></b> shares with a par value of <b><u>${par} (₱${par})</u></b> pesos per share. <i>(As amended on ${amDate})</i></p>
+            
+            <p><b>EIGHTH:</b> That at least 25% of the authorized capital stock has been subscribed and at least 25% of the total subscription has been paid as follows:</p>
+            <table style="width:100%; border-collapse:collapse; font-size:10pt;" border="1">
+                <tr><th>Name of Subscriber</th><th>Nationality</th><th>No. of Shares</th><th>Amount Subscribed</th><th>Amount Paid</th></tr>
+                <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            </table>
+            <br>
+            <p>IN WITNESS WHEREOF, we have hereunto signed these Amended Articles of Incorporation this ____ day of _________, 2026 at ________________, Philippines.</p>
+        `;
+        openPage('amend-records');
+    }
+
+    function downloadPDF(canvasId) {
+        const element = document.getElementById(canvasId);
+        const opt = {
+            margin: 0.5,
+            filename: 'Corporate_Document.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'legal', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>
